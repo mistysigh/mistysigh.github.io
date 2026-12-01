@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0078E7"><meta name="author" content="Misty Sigh"><meta name="copyright" content="Misty Sigh"><meta name="generator" content="Hexo 7.3.0"><meta name="theme" content="hexo-theme-yun"><title>多层循环与二维实现 | cloudintosea's blog</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&amp;display=swap" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/star-markdown-css@0.4.1/dist/yun/yun-markdown.min.css"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/prism-theme-vars/base.css"><script src="https://fastly.jsdelivr.net/npm/scrollreveal/dist/scrollreveal.min.js" defer></script><script>function initScrollReveal() {
+  [".post-card",".markdown-body img"].forEach((target)=> {
+    ScrollReveal().reveal(target);
+  })
+}
+document.addEventListener("DOMContentLoaded", initScrollReveal);
+document.addEventListener("pjax:success", initScrollReveal);
+</script><link rel="icon" type="image/png" href="/yun.png"><link rel="mask-icon" href="/yun.svg" color="#0078E7"><link rel="preload" href="/css/hexo-theme-yun.css" as="style"><link rel="prefetch" href="/js/sidebar.js" as="script"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fastly.jsdelivr.net/npm/" crossorigin><script id="yun-config">
+    window.Yun = {}
+    window.CONFIG = {"hostname":"mistysigh.github.io","root":"/","title":"心与行并，渐行渐远，且慢且慢","version":"1.10.11","mode":"auto","copycode":true,"page":{"isPost":false},"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}.","hits":"${hits} results found","hits_time":"${hits} results found in ${time} ms"},"anonymous_image":"https://cdn.yunyoujun.cn/img/avatar/none.jpg","say":{"api":"https://el-bot-api.vercel.app/api/words/young"},"fireworks":{"colors":null},"vendors":{"host":"https://fastly.jsdelivr.net/npm/","darken":"https://fastly.jsdelivr.net/npm/darken@1.5.0"}};
+  </script><link rel="stylesheet" href="/css/hexo-theme-yun.css"><script src="/js/hexo-theme-yun.js" type="module"></script><meta property="og:type" content="article">
+<meta property="og:title" content="多层循环与二维实现">
+<meta property="og:url" content="https://mistysigh.github.io/notes/multigrid/cycles/">
+<meta property="og:site_name" content="cloudintosea&#39;s blog">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:author" content="Misty Sigh">
+<meta name="twitter:card" content="summary"><script>(function() {
+  if (CONFIG.mode !== 'auto') return
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+  const setting = localStorage.getItem('darken-mode') || 'auto'
+  if (setting === 'dark' || (prefersDark && setting !== 'light'))
+    document.documentElement.classList.toggle('dark', true)
+})()</script><link rel="stylesheet" href="/css/study-note.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],packages:{"[+]":["ams"]}},options:{enableMenu:false}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><script src="https://code.iconify.design/2/2.1.1/iconify.min.js"></script><script>// Define global variable
+IconifyProviders = {
+  // Empty prefix: overwrite default API provider configuration
+  '': {
+    // Use custom API first, use Iconify public API as backup
+    resources: [
+        'https://api.iconify.design',
+    ],
+    // Wait for 1 second before switching API hosts
+    rotate: 1000,
+  },
+};</script><script defer src="https://fastly.jsdelivr.net/npm/animejs@latest"></script><script defer src="/js/ui/fireworks.js" type="module"></script><canvas class="fireworks"></canvas><div class="container"><a class="sidebar-toggle hty-icon-button" id="menu-btn"><div class="hamburger hamburger--spin" type="button"><span class="hamburger-box"><span class="hamburger-inner"></span></span></div></a><div class="sidebar-toggle sidebar-overlay"></div><aside class="sidebar"><script src="/js/sidebar.js" type="module"></script><div class="sidebar-panel sidebar-panel-active" id="site-overview-wrap"><div class="site-info"><a class="site-author-avatar" href="/about/" title="Misty Sigh"><img width="96" loading="lazy" src="/images/myself.png" alt="Misty Sigh"><span class="site-author-status" title="观雨识海">☺️</span></a><div class="site-author-name"><a href="/about/">Misty Sigh</a></div><span class="site-name">cloudintosea's blog</span><sub class="site-subtitle"></sub><div class="site-description"></div></div><nav class="site-state"><a class="site-state-item hty-icon-button icon-home" href="/" title="Home"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:home-4-line"></span></span></a><div class="site-state-item"><a href="/archives/" title="Archives"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:archive-line"></span></span><span class="site-state-item-count">2</span></a></div><div class="site-state-item"><a href="/notes/" title="学习笔记" aria-label="学习笔记"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:book-open-line"></span></span><span class="site-state-item-count">5</span></a></div><div class="site-state-item"><a href="/life/" title="生活记录" aria-label="生活记录"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:camera-line"></span></span><span class="site-state-item-count">1</span></a></div><a class="site-state-item hty-icon-button" target="_blank" rel="noopener" href="https://yun.yunyoujun.cn" title="文档"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:settings-line"></span></span></a></nav><hr style="margin-bottom:0.5rem"><hr style="margin:0.5rem 1rem"><div class="links"><a class="links-item hty-icon-button" href="/links/" title="我的小伙伴们" style="color:dodgerblue"><span class="icon iconify" data-icon="ri:genderless-line"></span></a></div><br><a class="links-item hty-icon-button" id="toggle-mode-btn" href="javascript:;" title="Mode" style="color: #f1cb64"><span class="icon iconify" data-icon="ri:contrast-2-line"></span></a></div></aside><main class="sidebar-translate" id="content"><div id="post"><article class="hty-card post-block study-note multigrid-note" itemscope itemtype="https://schema.org/Article"><link itemprop="mainEntityOfPage" href="https://mistysigh.github.io/notes/multigrid/cycles/"><header class="post-header"><h1 class="post-title" itemprop="name headline">多层循环与二维实现</h1><p class="study-subtitle">Galerkin V/W 循环、FMG 与 MG-PCG</p><div class="post-meta"><a href="/notes/">学习笔记</a> · <a href="/notes/multigrid/">多重网格笔记</a></div></header><section class="post-body" itemprop="articleBody"><div class="post-content markdown-body"><nav class="study-toc" aria-label="本文目录"><h2>本文目录</h2><ol><li><a href="#matrices"><span>01</span>二维五点矩阵和双线性转移</a></li><li><a href="#recursion"><span>02</span>V、W 与 FMG 的递归结构</a></li><li><a href="#work"><span>03</span>工作量与网格无关收敛各说明什么</a></li><li><a href="#pcg"><span>04</span>把 V 循环变成 PCG 预条件器</a></li><li><a href="#experiment"><span>05</span>制造解把三种误差拆开</a></li></ol></nav><h2 id="matrices">二维五点矩阵和双线性转移</h2>
+<p>在单位方形求 <span class="math inline">\(-\Delta u=f\)</span>，边界为零。取每方向 <span class="math inline">\(n=2^J-1\)</span> 个内点，<span class="math inline">\(h=2^{-J}\)</span>。记 <span class="math inline">\(L_h=h^{-2}\operatorname{tridiag}(-1,2,-1)\)</span>，MATLAB 用 <code>ndgrid</code> 生成 <span class="math inline">\(U\)</span>，向量 <code>U(:)</code> 中 <span class="math inline">\(x\)</span> 方向索引变化最快。于是 <span class="math inline">\(x\)</span> 方向差分是 <span class="math inline">\(I\otimes L_h\)</span>，<span class="math inline">\(y\)</span> 方向差分是 <span class="math inline">\(L_h\otimes I\)</span>，两项相加就是五点格式矩阵 <span class="math inline">\(A_h\)</span>。</p>
+<p>若每方向的线性延拓为 <span class="math inline">\(P_1\)</span>，二维双线性延拓是 <span class="math inline">\(P=P_1\otimes P_1\)</span>。与网格面积内积相配的限制为 <span class="math inline">\(R=P^T/4\)</span>，其内部点权重模板是</p>
+<p><span class="math display">\[
+\frac1{16}
+\begin{bmatrix}1&amp;2&amp;1\\2&amp;4&amp;2\\1&amp;2&amp;1\end{bmatrix}.
+\]</span></p>
+<p>二维 Galerkin 粗算子第一次粗化通常就与重新做五点差分不同。将 <span class="math inline">\(A_H=RA_hP\)</span> 展开，令 <span class="math inline">\(G=P_1^TP_1=\operatorname{tridiag}(1/4,3/2,1/4)\)</span>，并由一维结果得 <span class="math inline">\(P_1^TL_hP_1=2L_H\)</span>，于是</p>
+<p><span class="math display">\[
+A_H=\tfrac12(G\otimes L_H+L_H\otimes G).
+\]</span></p>
+<p>在远离边界的粗网格点上，模板中心权重是 <span class="math inline">\(3/H^2\)</span>，轴向邻点是 <span class="math inline">\(-1/(2H^2)\)</span>，对角邻点是 <span class="math inline">\(-1/(4H^2)\)</span>。代码每层都递推 <span class="math inline">\(RA_hP\)</span>，因此粗校正与前一章能量投影一致。延拓、限制与粗算子只在建层时生成一次。</p>
+<h2 id="recursion">V、W 与 FMG 的递归结构</h2>
+<p>从当前细层近似 <span class="math inline">\(v\)</span> 做一次前光滑。计算 <span class="math inline">\(r=b-Av\)</span> 并限制至下一层。粗层误差方程的初值为零。V 循环在下一层调用一次同样的过程，W 循环连续调用两次，第二次把第一次的输出当初值。最粗层直接解。回到当前层，延拓误差、加到 <span class="math inline">\(v\)</span>，再后光滑一次。下面的函数表达了代码中的递归主体。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode matlab"><code class="sourceCode matlab"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">u</span> <span class="op">=</span> <span class="va">u</span> <span class="op">+</span> <span class="va">level</span>.<span class="va">step</span> <span class="op">.*</span> (<span class="va">b</span> <span class="op">-</span> <span class="va">level</span>.<span class="va">A</span><span class="op">*</span><span class="va">u</span>)<span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">coarseRhs</span> <span class="op">=</span> <span class="va">level</span>.<span class="va">R</span> <span class="op">*</span> (<span class="va">b</span> <span class="op">-</span> <span class="va">level</span>.<span class="va">A</span><span class="op">*</span><span class="va">u</span>)<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">correction</span> <span class="op">=</span> <span class="va">zeros</span>(<span class="va">size</span>(<span class="va">coarseRhs</span>))<span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">for</span> <span class="va">visit</span> <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="va">visits</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">correction</span> <span class="op">=</span> <span class="va">cycle</span>(<span class="va">levels</span><span class="op">,</span> <span class="va">k</span> <span class="op">+</span> <span class="fl">1</span><span class="op">,</span> <span class="va">coarseRhs</span><span class="op">,</span> <span class="va">correction</span><span class="op">,</span> <span class="va">visits</span>)<span class="op">;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="va">u</span> <span class="op">=</span> <span class="va">u</span> <span class="op">+</span> <span class="va">level</span>.<span class="va">P</span> <span class="op">*</span> <span class="va">correction</span><span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="va">u</span> <span class="op">=</span> <span class="va">u</span> <span class="op">+</span> <span class="va">level</span>.<span class="va">step</span> <span class="op">.*</span> (<span class="va">b</span> <span class="op">-</span> <span class="va">level</span>.<span class="va">A</span><span class="op">*</span><span class="va">u</span>)<span class="op">;</span></span></code></pre></div>
+<p>最粗层的 <span class="math inline">\(3\times 3\)</span> 个内部节点共 9 个未知量，代码预存 Cholesky 因子，用两次三角求解返回。其他层的 <code>step</code> 是 <span class="math inline">\(\omega D^{-1}\)</span> 的对角元素。这里的 W 循环给粗方程更多机会逼近其解，但每轮访问的层数也更多。</p>
+<p>FMG（全多重网格）则自粗向细初始化。先用最粗层的物理右端求一个粗解，延拓为细一层的初值，然后在该层以自己的物理右端做一轮 V 循环。重复到目标网格。校正递归的粗右端是 <span class="math inline">\(Rr\)</span>，FMG 初始化使用的是粗层原问题的右端。本例已知连续 <span class="math inline">\(f(x,y)\)</span>，每层直接采样。对只有最细层离散系统的问题，需要另行规定粗层原问题的右端。</p>
+<h2 id="work">工作量与网格无关收敛各说明什么</h2>
+<p>若每次粗化使未知量约变为原来的 <span class="math inline">\(2^{-d}\)</span>，且稀疏矩阵、转移与一次光滑的工作量都与本层未知量数 <span class="math inline">\(N\)</span> 同阶，V 循环的工作满足 <span class="math inline">\(T_V(N)=T_V(N/2^d)+O(N)\)</span>。各层开销加成等比级数，因而一轮为 <span class="math inline">\(O(N)\)</span>。W 循环满足 <span class="math inline">\(T_W(N)=2T_W(N/2^d)+O(N)\)</span>，在 <span class="math inline">\(d=1\)</span> 得 <span class="math inline">\(O(N\log N)\)</span>，在 <span class="math inline">\(d\ge2\)</span> 仍为 <span class="math inline">\(O(N)\)</span>，但常数更大。这个结论还依赖粗层稀疏度受控。对 AMG，仅统计每层未知量个数不足以估计工作量，要同时看矩阵非零元数。</p>
+<p>若循环误差满足 <span class="math inline">\(\|e^{(k+1)}\|\le q\|e^{(k)}\|\)</span>，且 <span class="math inline">\(q&lt;1\)</span> 与网格无关，那么把误差缩小固定倍数所需的循环数才与网格无关。把零初值迭代到 <span class="math inline">\(O(h^p)\)</span> 的离散误差尺度，在这一假设下可由 <span class="math inline">\(O(|\log h|)\)</span> 轮保证。FMG 追求更合适的初值：如果粗解延拓的误差和网格间离散误差均能由 <span class="math inline">\(CH^p\)</span> 控制，且每层循环具有统一收缩，就可选固定轮数 <span class="math inline">\(k\)</span>，使 <span class="math inline">\(q^k\)</span> 足以吸收从 <span class="math inline">\(H^p\)</span> 到 <span class="math inline">\(h^p\)</span> 的尺度比 <span class="math inline">\(2^p\)</span> 以及转移常数。此时各层初始化开销可求和为 <span class="math inline">\(O(N)\)</span>。</p>
+<h2 id="pcg">把 V 循环变成 PCG 预条件器</h2>
+<p>给定残差 <span class="math inline">\(r\)</span>，从零初值对 <span class="math inline">\(Az=r\)</span> 做一轮固定 V 循环，输出 <span class="math inline">\(z=Br\)</span>。这个 <span class="math inline">\(B\)</span> 是 PCG 需要应用的近似逆。用上一轮的非零误差作初值、按残差容限改变内迭代次数，都会使它不再是同一个固定线性映射。对普通 PCG，需 <span class="math inline">\(A\)</span> 与 <span class="math inline">\(B\)</span> 都对称正定。</p>
+<p>设一轮对称 Jacobi 前后光滑都用 <span class="math inline">\(T=\omega D^{-1}\)</span>，粗层应用对称正定近似逆 <span class="math inline">\(B_H\)</span>，且 <span class="math inline">\(R=cP^T\)</span>。从初值零出发，先做 <span class="math inline">\(Tr\)</span>，再校正 <span class="math inline">\(P B_H R(I-AT)r\)</span>，最后光滑一次。合并得</p>
+<p><span class="math display">\[
+B=2T-TAT+c(I-TA)P B_H P^T(I-AT).
+\]</span></p>
+<p>第二项是半正定的合同变换。第一项等于 <span class="math inline">\(T^{1/2}(2I-T^{1/2}AT^{1/2})T^{1/2}\)</span>，因此当 <span class="math inline">\(\omega\lambda_{\max}(D^{-1/2}AD^{-1/2})&lt;2\)</span> 时严格正定。最粗层直接逆为正定，递归便得到每层 <span class="math inline">\(B\)</span> 都正定。程序用行和上界 <span class="math inline">\(\beta=\max_i\sum_j|a_{ij}|/a_{ii}\)</span>，取 <span class="math inline">\(\omega=\min(2/3,4/(3\beta))\)</span>，这是对 <span class="math inline">\(D^{-1}A\)</span> 特征值的 Gershgorin 界，且与右端无关。若替换成 Gauss–Seidel，一个常用的配对是前向预光滑、后向后光滑。</p>
+<p>如果还证明了对称循环在 <span class="math inline">\(A\)</span> 能量范数中一致收缩到因子 <span class="math inline">\(q&lt;1\)</span>，则 <span class="math inline">\(BA\)</span> 的特征值在 <span class="math inline">\([1-q,1+q]\)</span> 内，预条件谱条件数有界。若内层预条件随迭代变化，或外层矩阵非对称，就要重新匹配 Krylov 方法。例如非对称线性问题常用 GMRES，预条件变化时可用 FGMRES。</p>
+<h2 id="experiment">制造解把三种误差拆开</h2>
+<p>取 <span class="math inline">\(s=\sin(\pi x)\sin(\pi y)\)</span>、<span class="math inline">\(q=x(1-x)y(1-y)\)</span>，连续真解为 <span class="math inline">\(s+q\)</span>。五点模板对 <span class="math inline">\(q\)</span> 在每方向都是精确二阶导数。对正弦部分，<span class="math inline">\(s\)</span> 的网格样本是五点矩阵的特征向量，特征值</p>
+<p><span class="math display">\[
+\lambda_{11}=\frac{8}{h^2}\sin^2(\pi h/2).
+\]</span></p>
+<p>因此离散真解的网格向量可直接写成 <span class="math inline">\(U_h^\ast=q_h+(2\pi^2/\lambda_{11})s_h\)</span>。同时使用两种成分，是因为纯正弦右端只有一个特征模态，以零初值做 CG 一次就能解出，难以用来比较一般右端的迭代行为。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">每方向内点</th>
+<th style="text-align: right;">V 轮数</th>
+<th style="text-align: right;">W 轮数</th>
+<th style="text-align: right;">CG 次数</th>
+<th style="text-align: right;">MG-PCG 次数</th>
+<th style="text-align: right;">离散误差 <span class="math inline">\(\|\cdot\|_\infty\)</span></th>
+<th style="text-align: right;">FMG 总误差 <span class="math inline">\(\|\cdot\|_\infty\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;"><span class="math inline">\(3.219\times10^{-3}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2.428\times10^{-3}\)</span></td>
+</tr>
+<tr>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;"><span class="math inline">\(8.036\times10^{-4}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(6.433\times10^{-4}\)</span></td>
+</tr>
+<tr>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">112</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;"><span class="math inline">\(2.008\times10^{-4}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1.652\times10^{-4}\)</span></td>
+</tr>
+<tr>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">222</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;"><span class="math inline">\(5.020\times10^{-5}\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(4.186\times10^{-5}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>表为 GNU Octave 的运行结果，四种迭代都以 <span class="math inline">\(10^{-10}\)</span> 为目标相对残差，退出后重新计算真实相对残差 <span class="math inline">\(\|b-AU\|_2/\|b\|_2\)</span>，表中各次结果均低于 <span class="math inline">\(10^{-10}\)</span>。离散误差是 <span class="math inline">\(U_h^\ast\)</span> 与连续真解样本之差，<span class="math inline">\(h\)</span> 减半后约缩小四倍。V 循环的代数误差 <span class="math inline">\(\|U-U_h^\ast\|_\infty\)</span> 在表中均低于 <span class="math inline">\(3\times10^{-12}\)</span>。FMG 只做每层一轮，列出的误差是连续真解样本与输出之差，在这个例子上已经达到与离散误差接近的量级，但真实相对残差约为 <span class="math inline">\(7.9\times10^{-2}\)</span>。这些指标回答不同问题。W 循环的轮数略少，每轮做的工作更多，迭代次数本身不足以比较时间。</p>
+<p><a href="../code/mg_poisson_demo.m">下载完整 MATLAB / Octave 程序</a> · <a href="../extensions/">继续阅读四阶、AMG 与 FAS →</a></p>
+</div></section></article><p class="study-back"><a href="/notes/multigrid/">← 返回 多重网格笔记目录</a></p></div></main><footer class="sidebar-translate" id="footer"><div class="copyright"><span>&copy; 2019 – 2025 </span><span class="with-love" id="animate"><span class="icon iconify" data-icon="ri:cloud-line"></span></span><span class="author"> Misty Sigh</span></div><div class="powered"><span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> v7.3.0</span><span class="footer-separator">|</span><span>Theme - <a rel="noopener" href="https://github.com/YunYouJun/hexo-theme-yun" target="_blank"><span>Yun</span></a> v1.10.11</span></div></footer></div><a class="hty-icon-button" id="back-to-top" aria-label="back-to-top" href="#"><span class="icon iconify" data-icon="ri:arrow-up-s-line"></span><svg class="progress-circle-container" viewBox="0 0 100 100"><circle class="progress-circle" id="progressCircle" cx="50" cy="50" r="48" fill="none" stroke="#0078E7" stroke-width="2" stroke-linecap="round"></circle></svg></a><script src="https://fastly.jsdelivr.net/npm/medium-zoom@1.0.6/dist/medium-zoom.min.js"></script><script>const images = [...document.querySelectorAll('.markdown-body img')]
+mediumZoom(images)</script><style>.medium-zoom-image {
+  z-index: 99;
+}</style></body></html>

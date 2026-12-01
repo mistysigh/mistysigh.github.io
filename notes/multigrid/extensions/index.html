@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0078E7"><meta name="author" content="Misty Sigh"><meta name="copyright" content="Misty Sigh"><meta name="generator" content="Hexo 7.3.0"><meta name="theme" content="hexo-theme-yun"><title>四阶、AMG 与非线性 FAS | cloudintosea's blog</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&amp;display=swap" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/star-markdown-css@0.4.1/dist/yun/yun-markdown.min.css"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/prism-theme-vars/base.css"><script src="https://fastly.jsdelivr.net/npm/scrollreveal/dist/scrollreveal.min.js" defer></script><script>function initScrollReveal() {
+  [".post-card",".markdown-body img"].forEach((target)=> {
+    ScrollReveal().reveal(target);
+  })
+}
+document.addEventListener("DOMContentLoaded", initScrollReveal);
+document.addEventListener("pjax:success", initScrollReveal);
+</script><link rel="icon" type="image/png" href="/yun.png"><link rel="mask-icon" href="/yun.svg" color="#0078E7"><link rel="preload" href="/css/hexo-theme-yun.css" as="style"><link rel="prefetch" href="/js/sidebar.js" as="script"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fastly.jsdelivr.net/npm/" crossorigin><script id="yun-config">
+    window.Yun = {}
+    window.CONFIG = {"hostname":"mistysigh.github.io","root":"/","title":"心与行并，渐行渐远，且慢且慢","version":"1.10.11","mode":"auto","copycode":true,"page":{"isPost":false},"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}.","hits":"${hits} results found","hits_time":"${hits} results found in ${time} ms"},"anonymous_image":"https://cdn.yunyoujun.cn/img/avatar/none.jpg","say":{"api":"https://el-bot-api.vercel.app/api/words/young"},"fireworks":{"colors":null},"vendors":{"host":"https://fastly.jsdelivr.net/npm/","darken":"https://fastly.jsdelivr.net/npm/darken@1.5.0"}};
+  </script><link rel="stylesheet" href="/css/hexo-theme-yun.css"><script src="/js/hexo-theme-yun.js" type="module"></script><meta property="og:type" content="article">
+<meta property="og:title" content="四阶、AMG 与非线性 FAS">
+<meta property="og:url" content="https://mistysigh.github.io/notes/multigrid/extensions/">
+<meta property="og:site_name" content="cloudintosea&#39;s blog">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:author" content="Misty Sigh">
+<meta name="twitter:card" content="summary"><script>(function() {
+  if (CONFIG.mode !== 'auto') return
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+  const setting = localStorage.getItem('darken-mode') || 'auto'
+  if (setting === 'dark' || (prefersDark && setting !== 'light'))
+    document.documentElement.classList.toggle('dark', true)
+})()</script><link rel="stylesheet" href="/css/study-note.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],packages:{"[+]":["ams"]}},options:{enableMenu:false}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><script src="https://code.iconify.design/2/2.1.1/iconify.min.js"></script><script>// Define global variable
+IconifyProviders = {
+  // Empty prefix: overwrite default API provider configuration
+  '': {
+    // Use custom API first, use Iconify public API as backup
+    resources: [
+        'https://api.iconify.design',
+    ],
+    // Wait for 1 second before switching API hosts
+    rotate: 1000,
+  },
+};</script><script defer src="https://fastly.jsdelivr.net/npm/animejs@latest"></script><script defer src="/js/ui/fireworks.js" type="module"></script><canvas class="fireworks"></canvas><div class="container"><a class="sidebar-toggle hty-icon-button" id="menu-btn"><div class="hamburger hamburger--spin" type="button"><span class="hamburger-box"><span class="hamburger-inner"></span></span></div></a><div class="sidebar-toggle sidebar-overlay"></div><aside class="sidebar"><script src="/js/sidebar.js" type="module"></script><div class="sidebar-panel sidebar-panel-active" id="site-overview-wrap"><div class="site-info"><a class="site-author-avatar" href="/about/" title="Misty Sigh"><img width="96" loading="lazy" src="/images/myself.png" alt="Misty Sigh"><span class="site-author-status" title="观雨识海">☺️</span></a><div class="site-author-name"><a href="/about/">Misty Sigh</a></div><span class="site-name">cloudintosea's blog</span><sub class="site-subtitle"></sub><div class="site-description"></div></div><nav class="site-state"><a class="site-state-item hty-icon-button icon-home" href="/" title="Home"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:home-4-line"></span></span></a><div class="site-state-item"><a href="/archives/" title="Archives"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:archive-line"></span></span><span class="site-state-item-count">2</span></a></div><div class="site-state-item"><a href="/notes/" title="学习笔记" aria-label="学习笔记"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:book-open-line"></span></span><span class="site-state-item-count">5</span></a></div><div class="site-state-item"><a href="/life/" title="生活记录" aria-label="生活记录"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:camera-line"></span></span><span class="site-state-item-count">1</span></a></div><a class="site-state-item hty-icon-button" target="_blank" rel="noopener" href="https://yun.yunyoujun.cn" title="文档"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:settings-line"></span></span></a></nav><hr style="margin-bottom:0.5rem"><hr style="margin:0.5rem 1rem"><div class="links"><a class="links-item hty-icon-button" href="/links/" title="我的小伙伴们" style="color:dodgerblue"><span class="icon iconify" data-icon="ri:genderless-line"></span></a></div><br><a class="links-item hty-icon-button" id="toggle-mode-btn" href="javascript:;" title="Mode" style="color: #f1cb64"><span class="icon iconify" data-icon="ri:contrast-2-line"></span></a></div></aside><main class="sidebar-translate" id="content"><div id="post"><article class="hty-card post-block study-note multigrid-note" itemscope itemtype="https://schema.org/Article"><link itemprop="mainEntityOfPage" href="https://mistysigh.github.io/notes/multigrid/extensions/"><header class="post-header"><h1 class="post-title" itemprop="name headline">四阶、AMG 与非线性 FAS</h1><p class="study-subtitle">边界条件、代数平滑性与非线性粗方程</p><div class="post-meta"><a href="/notes/">学习笔记</a> · <a href="/notes/multigrid/">多重网格笔记</a></div></header><section class="post-body" itemprop="articleBody"><div class="post-content markdown-body"><nav class="study-toc" aria-label="本文目录"><h2>本文目录</h2><ol><li><a href="#biharmonic"><span>01</span>四阶简支问题的粗网格校正</a></li><li><a href="#anisotropy"><span>02</span>各向异性下什么叫平滑误差</a></li><li><a href="#amg"><span>03</span>AMG 从矩阵构造粗空间</a></li><li><a href="#fas"><span>04</span>非线性 FAS 的粗方程从哪里来</a></li></ol></nav><h2 id="biharmonic">四阶简支问题的粗网格校正</h2>
+<p>考虑一维梁的简支条件</p>
+<p><span class="math display">\[
+u^{(4)}=f,\qquad
+u(0)=u(1)=0,\qquad u&#39;&#39;(0)=u&#39;&#39;(1)=0.
+\]</span></p>
+<p>令 <span class="math inline">\(w=-u&#39;&#39;\)</span>，原问题依次化为 <span class="math inline">\(-w&#39;&#39;=f\)</span> 与 <span class="math inline">\(-u&#39;&#39;=w\)</span> 两个齐次 Dirichlet 问题。以相同网格作中心差分，得到 <span class="math inline">\(L_hw_h=b_h\)</span>、<span class="math inline">\(L_hu_h=w_h\)</span>，消去 <span class="math inline">\(w_h\)</span> 得 <span class="math inline">\(A_hu_h=b_h\)</span>，其中 <span class="math inline">\(A_h=L_h^2\)</span>。这个构造使用 <span class="math inline">\(w=0\)</span> 的边界条件。固支条件给出的是 <span class="math inline">\(u=u&#39;=0\)</span>，需要另行构造边界离散。</p>
+<p>还是取三个细网格内点，<span class="math inline">\(h=1/4\)</span>。手算 <span class="math inline">\(L_h\)</span> 的平方得到</p>
+<p><span class="math display">\[
+A_h =
+256\begin{bmatrix}5&amp;-4&amp;1\\-4&amp;6&amp;-4\\1&amp;-4&amp;5\end{bmatrix},
+\qquad P=\begin{bmatrix}1/2\\1\\1/2\end{bmatrix},\qquad R=P^T/2.
+\]</span></p>
+<p>中心行的模板来自 <span class="math inline">\(L_h\)</span> 连乘两次。首末行在乘法过程中已经处理了两个零边界条件，故它们的对角元是 <span class="math inline">\(5\)</span>。将 <span class="math inline">\(P\)</span> 代入，</p>
+<p><span class="math display">\[
+A_hP=256(-1,2,-1)^T,\qquad RA_hP=128.
+\]</span></p>
+<p>若直接在 <span class="math inline">\(H=1/2\)</span> 的一内点网格上构造 <span class="math inline">\((L_H)^2\)</span>，得到 <span class="math inline">\(8^2=64\)</span>。当真实误差恰为 <span class="math inline">\(P\)</span> 时，限制残差等于 <span class="math inline">\(128\)</span>。用 Galerkin 方程求得 <span class="math inline">\(e_H=1\)</span>，延拓后恰好消掉误差。若在同一次校正中改用 <span class="math inline">\(64\)</span>，则得到 <span class="math inline">\(e_H=2\)</span>，校正后该成分变为 <span class="math inline">\(-P\)</span>。这说明同一个 <span class="math inline">\(P,R\)</span> 下，两种粗算子会给出不同的校正幅度。</p>
+<p>再取误差 <span class="math inline">\(y=(1,0,-1)^T\)</span>，可直接验证 <span class="math inline">\(A_hy=1024y\)</span>，故 <span class="math inline">\(RA_hy=0\)</span>，粗网格对这一分量没有校正。首末两点的 Jacobi 对角元为 <span class="math inline">\(1280\)</span>，取 <span class="math inline">\(\omega=1/2\)</span> 做一次光滑，剩下 <span class="math inline">\((1-\tfrac12\cdot1024/1280)y=3y/5\)</span>。粗网格和光滑在这两个方向上的作用，均可用 <a href="../code/mg_hand_demo.m">手算验证程序</a> 核对。</p>
+<p><span class="math inline">\(A_h=L_h^2\)</span> 的特征值是 <span class="math inline">\(L_h\)</span> 特征值的平方。固定低波数时 <span class="math inline">\(\lambda_k(A_h)=O(1)\)</span>，Jacobi 对角量级则为 <span class="math inline">\(O(h^{-4})\)</span>，所以对归一化低频模态，一步相对改变量为 <span class="math inline">\(O(h^4)\)</span>。边界附近的对角元有所不同，给纯正弦模态做 Jacobi 后一般会混合模态。五点四阶差分还包含同奇偶性的第二邻点，二阶五点 Poisson 的两色独立更新在此失效。实践中，对于确实具有上述因子分解的模型，可分别对 <span class="math inline">\(L_hw=b_h\)</span>、<span class="math inline">\(L_hu=w\)</span> 使用成熟的二阶多重网格，再检查原四阶残差。若二阶残差分别为 <span class="math inline">\(r_w=b_h-L_hw\)</span> 与 <span class="math inline">\(r_u=w-L_hu\)</span>，则原残差为 <span class="math inline">\(r_w+L_hr_u\)</span>，第二个残差会被 <span class="math inline">\(L_h\)</span> 重新放大，内层容差要据此选取。</p>
+<h2 id="anisotropy">各向异性下什么叫平滑误差</h2>
+<p>考虑 <span class="math inline">\(-u_{xx}-\varepsilon u_{yy}\)</span>，其中 <span class="math inline">\(0&lt;\varepsilon\ll1\)</span>，两方向网格宽度相同。对规则内部网格做局部傅里叶分析，<span class="math inline">\(D^{-1}A\)</span> 的符号为</p>
+<p><span class="math display">\[
+\frac{1-\cos\theta_x+\varepsilon(1-\cos\theta_y)}{1+\varepsilon}.
+\]</span></p>
+<p>取 <span class="math inline">\(\theta_x=0\)</span>、<span class="math inline">\(\theta_y=\pi\)</span>，得到 <span class="math inline">\(2\varepsilon/(1+\varepsilon)\)</span>。这种误差在 <span class="math inline">\(y\)</span> 方向剧烈交替，点 Jacobi 的乘子却接近一，因为矩阵中的 <span class="math inline">\(y\)</span> 向耦合弱。同时粗化两个方向还会使粗网格难以表示这种模式。这里称难以被光滑器削弱的误差为代数平滑误差，判断它要看 <span class="math inline">\(A\)</span> 与平滑器共同作用，几何波长本身不足以判断。</p>
+<p>可考虑沿强 <span class="math inline">\(x\)</span> 向做线松弛，用三对角求解一次处理一整行。另一种选择是仅沿 <span class="math inline">\(x\)</span> 向粗化并保留 <span class="math inline">\(y\)</span> 向分辨率，让粗网格仍能表示 <span class="math inline">\(y\)</span> 向交替。网格排列、系数跳跃和旋转各向异性会改变适用条件，需要用实际残差历史与收敛因子检验。</p>
+<h2 id="amg">AMG 从矩阵构造粗空间</h2>
+<p>几何多重网格有物理网格，可根据节点位置给出 <span class="math inline">\(P\)</span>。代数多重网格（AMG）从矩阵耦合关系构造粗自由度，再用插值近似当前光滑器难以消去的误差。以扩散为例，强耦合邻点之间的代数平滑误差通常变化小，可以根据这些联系选择或聚合粗变量。标量扩散常用近常数作为候选近零空间，弹性问题还需要考虑刚体模态。构造 <span class="math inline">\(P\)</span> 时保留这些方向，是为了让它们能由粗空间表示。</p>
+<p>Galerkin 仍可用 <span class="math inline">\(A_H=P^TAP\)</span>。稀疏性不会自动保持，报告成本时可同时看网格复杂度 <span class="math inline">\(\sum_\ell N_\ell/N_0\)</span> 和算子复杂度 <span class="math inline">\(\sum_\ell\operatorname{nnz}(A_\ell)/\operatorname{nnz}(A_0)\)</span>。后者直接反映跨所有层的矩阵存储和稀疏乘法开销。经典 AMG、聚合以及平滑聚合在强连接、粗变量和延拓的构造上有所不同。<a href="https://arxiv.org/abs/1611.01917">Xu 与 Zikatanov 的 AMG 综述</a></p>
+<h2 id="fas">非线性 FAS 的粗方程从哪里来</h2>
+<p>设离散非线性算子为 <span class="math inline">\(F_h\)</span>，目标 <span class="math inline">\(F_h(u_h)=b_h\)</span>。给定当前细网格近似 <span class="math inline">\(v_h\)</span>，加上误差 <span class="math inline">\(e_h\)</span> 后的方程是 <span class="math inline">\(F_h(v_h+e_h)-F_h(v_h)=b_h-F_h(v_h)\)</span>。左端一般仍依赖 <span class="math inline">\(v_h\)</span>，因此把粗层当前近似记为 <span class="math inline">\(v_H^0=I_h^H v_h\)</span>，粗方程对完整近似 <span class="math inline">\(u_H\)</span> 求解：</p>
+<p><span class="math display">\[
+\begin{aligned}
+b_H^{\mathrm{FAS}}&amp;=F_H(v_H^0)+R\bigl(b_h-F_h(v_h)\bigr),\\
+F_H(u_H)&amp;=b_H^{\mathrm{FAS}},\\
+v_h&amp;\leftarrow v_h+P(u_H-v_H^0).
+\end{aligned}
+\]</span></p>
+<p><span class="math inline">\(I_h^H\)</span> 转移解的近似，<span class="math inline">\(R\)</span> 转移残差，两者可以不同。粗方程也可写成 <span class="math inline">\(F_H(u_H)=Rb_h+\tau_H\)</span>，其中 <span class="math inline">\(\tau_H=F_H(I_h^H v_h)-RF_h(v_h)\)</span> 补偿两个层次的算子差异。如果细层已经满足方程，粗残差为零，粗层从 <span class="math inline">\(v_H^0\)</span> 开始已经满足其方程，保持该解时校正为零。这是 FAS 的固定点性质。在线性情形 <span class="math inline">\(F_H=A_H\)</span>，移项立即得到 <span class="math inline">\(A_H(u_H-v_H^0)=Rr_h\)</span>，回到上一章的残差校正。</p>
+<p>例如 <span class="math inline">\(F_h(v)=L_hv+v^{\circ3}\)</span>，其中 <span class="math inline">\(v^{\circ3}\)</span> 表示逐分量立方。在点非线性 Gauss–Seidel 中，用最近的邻点值形成 <span class="math inline">\(c_i=b_i+(v_{i-1}+v_{i+1})/h^2\)</span>，再解 <span class="math inline">\(2s/h^2+s^3=c_i\)</span> 更新 <span class="math inline">\(v_i\)</span>。其导数 <span class="math inline">\(2/h^2+3s^2&gt;0\)</span>，标量根唯一，可用 Newton 法求解。代码先利用奇对称把右端变成 <span class="math inline">\(|c_i|\)</span>，从上界 <span class="math inline">\(|c_i|h^2/2\)</span> 出发。正半轴上函数递增且凸，精确算术下 Newton 迭代从上方趋向根，再恢复原符号。一次 FAS 循环的控制流程如下：</p>
+<pre class="text"><code>FAS(h, v, b)
+    若处于最粗层，求解 F_h(v) = b
+    v ← 非线性前光滑(v, b)
+    v0H ← I_h^H(v)
+    bH ← F_H(v0H) + R(b - F_h(v))
+    uH ← FAS(H, v0H, bH)
+    v ← v + P(uH - v0H)
+    返回 非线性后光滑(v, b)</code></pre>
+<p>固定点性质给出了相容性。局部或全局收敛还依赖雅可比、平滑器和粗层非线性求解。上述单调立方示例的点更新不能直接推广到有多个标量根的反应项。<a href="https://epubs.siam.org/doi/10.1137/1.9780898719505.ch6">A Multigrid Tutorial 第 6 章</a></p>
+<h3 id="复算固定点与代数收敛">复算固定点与代数收敛</h3>
+<p><a href="../code/mg_fas_demo.m">下载 mg_fas_demo.m</a>。程序以 <span class="math inline">\(u^\ast_i=\sin(\pi x_i)+0.1\sin(9\pi x_i)\)</span> 构造离散右端 <span class="math inline">\(b_h=F_h(u^\ast)\)</span>，把离散真解提前固定。粗层以共同点注入解近似、全加权转移残差、重新离散 <span class="math inline">\(F_H\)</span>，并线性延拓校正。执行下列命令即可同时检查代数误差与固定点性质。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode matlab"><code class="sourceCode matlab"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">z</span> <span class="op">=</span> <span class="va">mg_fas_demo</span>(<span class="fl">7</span>)<span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="va">disp</span>([<span class="va">z</span>.<span class="va">relativeResidual</span><span class="op">,</span> <span class="va">z</span>.<span class="va">maxError</span><span class="op">,</span> <span class="va">z</span>.<span class="va">fixedPointDefect</span>])<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="va">semilogy</span>(<span class="fl">0</span><span class="op">:</span><span class="va">z</span>.<span class="va">cycles</span><span class="op">,</span> <span class="va">z</span>.<span class="va">history</span><span class="op">,</span> <span class="ss">&#39;o-&#39;</span>)<span class="op">;</span></span></code></pre></div>
+<p>在 127 个内部点上，从零初值做 15 轮，真实相对残差约为 <span class="math inline">\(2.01\times10^{-11}\)</span>，与离散真解的最大点误差约为 <span class="math inline">\(4.15\times10^{-13}\)</span>。直接从离散真解启动一轮，最大改变量约为 <span class="math inline">\(3.33\times10^{-15}\)</span>。这些检查分别对应迭代结果和固定点相容性。这个右端来自离散算子，因此该实验用于检查代数收敛。</p>
+<p><a href="../">返回多重网格笔记目录</a></p>
+</div></section></article><p class="study-back"><a href="/notes/multigrid/">← 返回 多重网格笔记目录</a></p></div></main><footer class="sidebar-translate" id="footer"><div class="copyright"><span>&copy; 2019 – 2025 </span><span class="with-love" id="animate"><span class="icon iconify" data-icon="ri:cloud-line"></span></span><span class="author"> Misty Sigh</span></div><div class="powered"><span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> v7.3.0</span><span class="footer-separator">|</span><span>Theme - <a rel="noopener" href="https://github.com/YunYouJun/hexo-theme-yun" target="_blank"><span>Yun</span></a> v1.10.11</span></div></footer></div><a class="hty-icon-button" id="back-to-top" aria-label="back-to-top" href="#"><span class="icon iconify" data-icon="ri:arrow-up-s-line"></span><svg class="progress-circle-container" viewBox="0 0 100 100"><circle class="progress-circle" id="progressCircle" cx="50" cy="50" r="48" fill="none" stroke="#0078E7" stroke-width="2" stroke-linecap="round"></circle></svg></a><script src="https://fastly.jsdelivr.net/npm/medium-zoom@1.0.6/dist/medium-zoom.min.js"></script><script>const images = [...document.querySelectorAll('.markdown-body img')]
+mediumZoom(images)</script><style>.medium-zoom-image {
+  z-index: 99;
+}</style></body></html>

@@ -1,0 +1,25 @@
+.mg-lab {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid rgba(127, 127, 127, .35);
+  border-radius: .5rem;
+}
+
+.mg-lab label {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .4rem;
+  flex-wrap: wrap;
+}
+
+.mg-lab input { width: min(60%, 15rem); }
+.mg-lab output { min-width: 2ch; }
+.mg-lab canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: .75rem;
+  border-radius: .35rem;
+}
+.mg-lab [aria-live] { margin: .65rem 0 0; }

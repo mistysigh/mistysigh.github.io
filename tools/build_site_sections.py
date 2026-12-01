@@ -14,6 +14,8 @@ NOTE_URL = '/notes/chebyshev-spectral-collocation/'
 DIRECT_SOLVERS_URL = '/notes/numerical-analysis-direct-solvers/'
 LEVEQUE_URL = '/notes/leveque-finite-difference/'
 DG_URL = '/notes/dg-guide/'
+MULTIGRID_URL = '/notes/multigrid/'
+NOTE_COUNT = 5
 LIFE_URL = '/2025/02/16/%E4%B9%99%E5%B7%B3%E8%9B%87%E5%B9%B4%E6%98%A5%E8%8A%82/'
 
 
@@ -59,7 +61,7 @@ def refresh_sidebar(page: str) -> str:
                             f'href="{new_url}" title="{title}" aria-label="{title}"',
                             anchor, count=1)
             anchor = anchor.replace(f'data-icon="{old_icon}"', f'data-icon="{new_icon}"', 1)
-            count = '4' if old == 'categories' else '1'
+            count = NOTE_COUNT if old == 'categories' else 1
             anchor = re.sub(r'<span class="site-state-item-count">\d+</span>',
                             f'<span class="site-state-item-count">{count}</span>',
                             anchor, count=1)
@@ -67,7 +69,7 @@ def refresh_sidebar(page: str) -> str:
     page = re.sub(
         r'(<a href="/notes/" title="学习笔记"[^>]*>.*?'
         r'<span class="site-state-item-count">)\d+(</span></a>)',
-        r'\g<1>4\2', page, count=1, flags=re.DOTALL,
+        rf'\g<1>{NOTE_COUNT}\2', page, count=1, flags=re.DOTALL,
     )
     return page
 
@@ -89,6 +91,11 @@ def main() -> None:
         '<article class="note-entry"><h2><a href="' + DG_URL + '">DG 导学：从界面通量到椭圆内罚</a></h2>'
         '<p>依据 Hesthaven–Warburton 与 Rivière：守恒律、迎风能量、节点矩阵、SIPG 与误差估计。</p>'
         '<p>四站连贯推导，配界面、参考单元和罚项平衡图。</p>'
+        '</article>'
+        f'<article class="note-entry"><h2><a href="{MULTIGRID_URL}">'
+        '多重网格法：从误差传播到 MATLAB 实现</a></h2>'
+        '<p>两网格收敛证明、二维 V/W 循环、FMG、MG-PCG，以及四阶、AMG 与 FAS。</p>'
+        '<p>含三点手算、可调正弦模态和可下载的 MATLAB / Octave 算例。</p>'
         '</article>'
     )
     life_item = (
@@ -123,7 +130,9 @@ def main() -> None:
         f'<li><a href="{LEVEQUE_URL}">LeVeque 有限差分方法：前三章导读</a>：'
         '差分近似、一维边值问题和二维椭圆方程</li>'
         f'<li><a href="{DG_URL}">DG 导学：从界面通量到椭圆内罚</a>：'
-        '双曲通量、节点实现与椭圆误差理论</li></ul>'
+        '双曲通量、节点实现与椭圆误差理论</li>'
+        f'<li><a href="{MULTIGRID_URL}">多重网格法：从误差传播到 MATLAB 实现</a>：'
+        '粗网格校正、V/W 循环、FMG 与预条件</li></ul>'
         '<p><a href="/notes/">查看学习笔记栏目 →</a></p></section>'
         '<section class="hty-card study-section-card" aria-labelledby="home-life">'
         '<header class="post-header"><h2 class="post-title" id="home-life">'
@@ -141,7 +150,7 @@ def main() -> None:
     page = replace_main(page, (
         f'{MAIN_OPEN}<div class="hty-card" id="page"><header class="post-header">'
         '<h1 class="post-title">栏目</h1></header><div class="study-note-list">'
-        '<p><a href="/notes/">学习笔记</a> · 4 篇</p>'
+        f'<p><a href="/notes/">学习笔记</a> · {NOTE_COUNT} 篇</p>'
         '<p><a href="/life/">生活记录</a> · 1 篇</p>'
         '</div></div></main>'
     ))

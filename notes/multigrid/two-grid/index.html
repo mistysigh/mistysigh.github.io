@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0078E7"><meta name="author" content="Misty Sigh"><meta name="copyright" content="Misty Sigh"><meta name="generator" content="Hexo 7.3.0"><meta name="theme" content="hexo-theme-yun"><title>平滑与粗网格校正 | cloudintosea's blog</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&amp;display=swap" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/star-markdown-css@0.4.1/dist/yun/yun-markdown.min.css"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/prism-theme-vars/base.css"><script src="https://fastly.jsdelivr.net/npm/scrollreveal/dist/scrollreveal.min.js" defer></script><script>function initScrollReveal() {
+  [".post-card",".markdown-body img"].forEach((target)=> {
+    ScrollReveal().reveal(target);
+  })
+}
+document.addEventListener("DOMContentLoaded", initScrollReveal);
+document.addEventListener("pjax:success", initScrollReveal);
+</script><link rel="icon" type="image/png" href="/yun.png"><link rel="mask-icon" href="/yun.svg" color="#0078E7"><link rel="preload" href="/css/hexo-theme-yun.css" as="style"><link rel="prefetch" href="/js/sidebar.js" as="script"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fastly.jsdelivr.net/npm/" crossorigin><script id="yun-config">
+    window.Yun = {}
+    window.CONFIG = {"hostname":"mistysigh.github.io","root":"/","title":"心与行并，渐行渐远，且慢且慢","version":"1.10.11","mode":"auto","copycode":true,"page":{"isPost":false},"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}.","hits":"${hits} results found","hits_time":"${hits} results found in ${time} ms"},"anonymous_image":"https://cdn.yunyoujun.cn/img/avatar/none.jpg","say":{"api":"https://el-bot-api.vercel.app/api/words/young"},"fireworks":{"colors":null},"vendors":{"host":"https://fastly.jsdelivr.net/npm/","darken":"https://fastly.jsdelivr.net/npm/darken@1.5.0"}};
+  </script><link rel="stylesheet" href="/css/hexo-theme-yun.css"><script src="/js/hexo-theme-yun.js" type="module"></script><meta property="og:type" content="article">
+<meta property="og:title" content="平滑与粗网格校正">
+<meta property="og:url" content="https://mistysigh.github.io/notes/multigrid/two-grid/">
+<meta property="og:site_name" content="cloudintosea&#39;s blog">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:author" content="Misty Sigh">
+<meta name="twitter:card" content="summary"><script>(function() {
+  if (CONFIG.mode !== 'auto') return
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+  const setting = localStorage.getItem('darken-mode') || 'auto'
+  if (setting === 'dark' || (prefersDark && setting !== 'light'))
+    document.documentElement.classList.toggle('dark', true)
+})()</script><link rel="stylesheet" href="/css/study-note.css"><link rel="stylesheet" href="/css/multigrid-note.css"><script defer src="/notes/multigrid/modes.js"></script><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],packages:{"[+]":["ams"]}},options:{enableMenu:false}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><script src="https://code.iconify.design/2/2.1.1/iconify.min.js"></script><script>// Define global variable
+IconifyProviders = {
+  // Empty prefix: overwrite default API provider configuration
+  '': {
+    // Use custom API first, use Iconify public API as backup
+    resources: [
+        'https://api.iconify.design',
+    ],
+    // Wait for 1 second before switching API hosts
+    rotate: 1000,
+  },
+};</script><script defer src="https://fastly.jsdelivr.net/npm/animejs@latest"></script><script defer src="/js/ui/fireworks.js" type="module"></script><canvas class="fireworks"></canvas><div class="container"><a class="sidebar-toggle hty-icon-button" id="menu-btn"><div class="hamburger hamburger--spin" type="button"><span class="hamburger-box"><span class="hamburger-inner"></span></span></div></a><div class="sidebar-toggle sidebar-overlay"></div><aside class="sidebar"><script src="/js/sidebar.js" type="module"></script><div class="sidebar-panel sidebar-panel-active" id="site-overview-wrap"><div class="site-info"><a class="site-author-avatar" href="/about/" title="Misty Sigh"><img width="96" loading="lazy" src="/images/myself.png" alt="Misty Sigh"><span class="site-author-status" title="观雨识海">☺️</span></a><div class="site-author-name"><a href="/about/">Misty Sigh</a></div><span class="site-name">cloudintosea's blog</span><sub class="site-subtitle"></sub><div class="site-description"></div></div><nav class="site-state"><a class="site-state-item hty-icon-button icon-home" href="/" title="Home"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:home-4-line"></span></span></a><div class="site-state-item"><a href="/archives/" title="Archives"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:archive-line"></span></span><span class="site-state-item-count">2</span></a></div><div class="site-state-item"><a href="/notes/" title="学习笔记" aria-label="学习笔记"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:book-open-line"></span></span><span class="site-state-item-count">5</span></a></div><div class="site-state-item"><a href="/life/" title="生活记录" aria-label="生活记录"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:camera-line"></span></span><span class="site-state-item-count">1</span></a></div><a class="site-state-item hty-icon-button" target="_blank" rel="noopener" href="https://yun.yunyoujun.cn" title="文档"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:settings-line"></span></span></a></nav><hr style="margin-bottom:0.5rem"><hr style="margin:0.5rem 1rem"><div class="links"><a class="links-item hty-icon-button" href="/links/" title="我的小伙伴们" style="color:dodgerblue"><span class="icon iconify" data-icon="ri:genderless-line"></span></a></div><br><a class="links-item hty-icon-button" id="toggle-mode-btn" href="javascript:;" title="Mode" style="color: #f1cb64"><span class="icon iconify" data-icon="ri:contrast-2-line"></span></a></div></aside><main class="sidebar-translate" id="content"><div id="post"><article class="hty-card post-block study-note multigrid-note" itemscope itemtype="https://schema.org/Article"><link itemprop="mainEntityOfPage" href="https://mistysigh.github.io/notes/multigrid/two-grid/"><header class="post-header"><h1 class="post-title" itemprop="name headline">平滑与粗网格校正</h1><p class="study-subtitle">一维 Poisson、能量投影与两网格收敛证明</p><div class="post-meta"><a href="/notes/">学习笔记</a> · <a href="/notes/multigrid/">多重网格笔记</a></div></header><section class="post-body" itemprop="articleBody"><div class="post-content markdown-body"><nav class="study-toc" aria-label="本文目录"><h2>本文目录</h2><ol><li><a href="#model"><span>01</span>先固定要解的方程与误差</a></li><li><a href="#smoothing"><span>02</span>为什么先从细网格开始</a></li><li><a href="#transfer"><span>03</span>限制、延拓与粗网格算子</a></li><li><a href="#proof"><span>04</span>能量投影与两网格收敛证明</a></li><li><a href="#hand"><span>05</span>三个细网格内点手算一轮</a></li></ol></nav><h2 id="model">先固定要解的方程与误差</h2>
+<p>在 <span class="math inline">\((0,1)\)</span> 上求 <span class="math inline">\(-u&#39;&#39;=f\)</span>，给定齐次 Dirichlet 边界。设 <span class="math inline">\(h=1/m\)</span>，其中 <span class="math inline">\(m\ge4\)</span> 为偶整数，网格点 <span class="math inline">\(x_i=ih\)</span>，内部未知量编号 <span class="math inline">\(1\le i\le m-1\)</span>。在每个内点用中心差分近似 <span class="math inline">\(-u&#39;&#39;\)</span>，得到</p>
+<p><span class="math display">\[
+(A_h v)_i=\frac{-v_{i-1}+2v_i-v_{i+1}}{h^2},\qquad v_0=v_m=0.
+\]</span></p>
+<p>用 <span class="math inline">\(b_h=(f(x_i))_i\)</span> 表示右端，用 <span class="math inline">\(u_h^\ast\)</span> 表示离散系统 <span class="math inline">\(A_hu_h^\ast=b_h\)</span> 的精确解。当前近似为 <span class="math inline">\(v_h\)</span> 时，代数误差和残差满足</p>
+<p><span class="math display">\[
+e_h=u_h^\ast-v_h,\qquad r_h=b_h-A_hv_h=A_he_h.
+\]</span></p>
+<p><span class="math inline">\(e_h\)</span> 未知，<span class="math inline">\(r_h\)</span> 可以直接计算。粗网上近似求出误差后，越接近 <span class="math inline">\(e_h\)</span> 的校正加到 <span class="math inline">\(v_h\)</span> 上，剩余误差就越小。这也固定了代码的符号：用 <span class="math inline">\(b_h-A_hv_h\)</span> 算残差时，校正使用加号。若原方程有非零边界值，先把已知边界邻点移入右端，近似解和离散真解在边界值相同，因此误差仍满足零边界。</p>
+<p>定义 <span class="math inline">\(A_h\)</span> 内积与能量范数为 <span class="math inline">\((v,w)_{A_h}=v^TA_hw\)</span>、<span class="math inline">\(\|v\|_{A_h}^2=v^TA_hv\)</span>。将三对角矩阵展开，有 <span class="math inline">\(v^TA_hv=h^{-2}\sum_{i=0}^{m-1}(v_{i+1}-v_i)^2\)</span>。边界为零时，和式等于零只可能是零向量，因此 <span class="math inline">\(A_h\)</span> 对称正定。后面粗网格校正的几何意义就是这个内积下的投影。</p>
+<h2 id="smoothing">为什么先从细网格开始</h2>
+<p>令 <span class="math inline">\(D_h=\operatorname{diag}(A_h)=2I/h^2\)</span>。加权 Jacobi 执行 <span class="math inline">\(v_h\leftarrow v_h+\omega D_h^{-1}r_h\)</span>，误差乘上 <span class="math inline">\(S=I-\omega D_h^{-1}A_h\)</span>。用正弦加法公式，两侧邻点之和满足 <span class="math inline">\(\sin((i-1)\theta)+\sin((i+1)\theta)=2\cos\theta\sin(i\theta)\)</span>，所以离散正弦 <span class="math inline">\(w_i^{(k)}=\sin(i\theta_k)\)</span>，<span class="math inline">\(\theta_k=k\pi/m\)</span>、<span class="math inline">\(1\le k&lt;m\)</span>，是 <span class="math inline">\(A_h\)</span> 和 <span class="math inline">\(S\)</span> 的共同特征向量。对应乘子为</p>
+<p><span class="math display">\[
+\lambda_k(A_h)=\frac{2}{h^2}(1-\cos\theta_k),\qquad
+g_k(\omega)=1-\omega(1-\cos\theta_k).
+\]</span></p>
+<p>固定低波数 <span class="math inline">\(k\)</span>，则 <span class="math inline">\(1-g_k=O(h^2)\)</span>，要把这类误差缩小到固定比例，单靠 Jacobi 通常需要 <span class="math inline">\(O(h^{-2})\)</span> 步。粗化一倍后，<span class="math inline">\(\pi/2\le\theta_k&lt;\pi\)</span> 的模式已经达到或超过粗网格可区分的频率范围。取 <span class="math inline">\(\omega=2/3\)</span>，该区间的 <span class="math inline">\(g_k\)</span> 落在 <span class="math inline">\([-1/3,1/3]\)</span> 内，每次光滑把其振幅缩为至多 <span class="math inline">\(1/3\)</span>。未加权的 <span class="math inline">\(\omega=1\)</span> 则使最靠近 <span class="math inline">\(\pi\)</span> 的乘子接近 <span class="math inline">\(-1\)</span>，波形几乎只换符号。</p>
+<p>因此已有细网格近似时，V 循环先做固定少量步骤，压低粗空间难以表示的成分，再计算粗校正。若从零开始求解，也可以用 FMG 从最粗层先构造初值。两者的起点对应的是不同任务。网格取样还带来混叠：在偶数编号上，频率 <span class="math inline">\(\theta\)</span> 和 <span class="math inline">\(\pi-\theta\)</span> 的正弦只差一个符号。因此即使某个高频没有被限制完全消去，粗网格也可能把它看成低频。</p>
+<div class="mg-lab" data-mg-lab="">
+<h3>
+试着调节细网格误差的波数
+</h3>
+<p>
+蓝线是原始模态，绿线是光滑后的细网格误差，橙线是对绿线的粗点取样再延拓。图中使用 31 个细网格内点与加权 Jacobi。
+</p>
+<label>波数 <input type="range" min="1" max="31" value="26" data-mg-mode>
+<output data-mg-mode-value>
+26
+</output>
+</label> <label>光滑步数 <input type="range" min="0" max="8" value="2" data-mg-steps>
+<output data-mg-steps-value>
+2
+</output>
+</label>
+<canvas width="760" height="260" aria-label="离散正弦模态、Jacobi 光滑后误差及粗网格延拓曲线">
+</canvas>
+<p data-mg-summary aria-live="polite">
+</p>
+</div>
+<p>在图里试 <span class="math inline">\(k=16\)</span>。粗网格只取偶编号 <span class="math inline">\(i=2j\)</span>，正弦值为 <span class="math inline">\(\sin(j\pi)=0\)</span>。再比较 <span class="math inline">\(k=2\)</span> 和 <span class="math inline">\(k=30\)</span>：光滑前的粗点样本相差一个符号，光滑后的振幅却相差很大。图中橙线恰好也是本章一维模型里的能量投影，证明见下文。</p>
+<h2 id="transfer">限制、延拓与粗网格算子</h2>
+<p>设 <span class="math inline">\(H=2h\)</span>，粗网格内部未知量编号 <span class="math inline">\(1\le j\le m/2-1\)</span>。线性延拓 <span class="math inline">\(P\)</span> 把粗向量 <span class="math inline">\(z\)</span> 放回细网格。共同节点直接复制，细网格的中间点以左右粗邻点的平均值填充：</p>
+<p><span class="math display">\[
+(Pz)_{2j}=z_j,\qquad (Pz)_{2j+1}=\tfrac12(z_j+z_{j+1}).
+\]</span></p>
+<p>式中粗边界值为零。全加权限制 <span class="math inline">\(R=\tfrac12P^T\)</span>，给出 <span class="math inline">\((Rr)_j=(r_{2j-1}+2r_{2j}+r_{2j+1})/4\)</span>。因子 <span class="math inline">\(1/2\)</span> 也可由网格内积得到：<span class="math inline">\(h(Pz)^T r=H z^T Rr\)</span>。递给粗网格的是残差 <span class="math inline">\(Rr_h\)</span>，解得的粗误差再经过 <span class="math inline">\(P\)</span> 变成细网格校正。</p>
+<p>若要求粗校正后的残差满足 <span class="math inline">\(R(r_h-A_hPe_H)=0\)</span>，便得到 Galerkin 方程</p>
+<p><span class="math display">\[
+A_H e_H=Rr_h,\qquad A_H=RA_hP.
+\]</span></p>
+<p>在本章的一维模型，<span class="math inline">\((A_hPz)_{2j+1}=0\)</span>，因为延拓在相邻粗点之间是直线。偶点代入得 <span class="math inline">\((A_hPz)_{2j}=(2z_j-z_{j-1}-z_{j+1})/(2h^2)\)</span>，限制再乘 <span class="math inline">\(1/2\)</span>，得到标准粗网格差分分母 <span class="math inline">\(4h^2=H^2\)</span>。这个巧合依赖算子与网格转移。二维双线性 Galerkin 算子首次粗化就会产生九点模板。</p>
+<h2 id="proof">能量投影与两网格收敛证明</h2>
+<p>将 <span class="math inline">\(R=cP^T\)</span>、<span class="math inline">\(c&gt;0\)</span> 代入，粗校正的误差算子可写成</p>
+<p><span class="math display">\[
+Q=I-\Pi,\qquad \Pi=P(P^TA_hP)^{-1}P^TA_h.
+\]</span></p>
+<p><span class="math inline">\(P\)</span> 满列秩且 <span class="math inline">\(A_h\)</span> 正定，故逆存在。直接计算 <span class="math inline">\(\Pi^2=\Pi\)</span>，并有 <span class="math inline">\(P^TA_hQ=0\)</span>。因此 <span class="math inline">\(\Pi e_h\)</span> 是 <span class="math inline">\(\operatorname{range}(P)\)</span> 中使 <span class="math inline">\(\|e_h-Pz\|_{A_h}\)</span> 最小的向量，<span class="math inline">\(Qe_h\)</span> 是其 <span class="math inline">\(A_h\)</span> 正交余量。粗空间能表示的误差被一次精确粗解完全消掉。一次前、后光滑的两网格误差算子是 <span class="math inline">\(E=SQS\)</span>。</p>
+<p>进一步可给这个一维模型一个与 <span class="math inline">\(h\)</span> 无关的界。第一步是识别余空间。令 <span class="math inline">\(I_Hv=(v_{2j})_j\)</span>，<span class="math inline">\(v-PI_Hv\)</span> 在所有偶点为零。在任意一段粗区间 <span class="math inline">\([x_{2j},x_{2j+2}]\)</span> 上，<span class="math inline">\(Pz\)</span> 的两个相邻差分相同，和这两个余量差分相乘并求和，就只剩两端余量之差，等于零。逐段相加得到 <span class="math inline">\(v-PI_Hv\)</span> 与每个 <span class="math inline">\(Pz\)</span> 能量正交，故 <span class="math inline">\(\Pi v=PI_Hv\)</span>。特别地，任意 <span class="math inline">\(y\in\operatorname{range}(Q)\)</span> 只有奇点分量。</p>
+<p>第二步是估计平滑在这个余空间上的效果。记 <span class="math inline">\(\|r\|_{D_h^{-1}}^2=r^TD_h^{-1}r\)</span>。当 <span class="math inline">\(y\)</span> 的偶点为零时，奇点上的 <span class="math inline">\((A_hy)_i=(D_hy)_i\)</span>，能量也等于 <span class="math inline">\(y^TD_hy\)</span>，故</p>
+<p><span class="math display">\[
+\|A_hy\|_{D_h^{-1}}^2\ \ge\ y^TD_hy=\|y\|_{A_h}^2.
+\]</span></p>
+<p>另一方面，<span class="math inline">\(D_h^{-1/2}A_hD_h^{-1/2}\)</span> 的最大特征值小于 <span class="math inline">\(2\)</span>，对 <span class="math inline">\(Sy\)</span> 展开平方并界住二次项可得</p>
+<p><span class="math display">\[
+\|Sy\|_{A_h}^2
+\le \|y\|_{A_h}^2-\omega(2-2\omega)\|A_hy\|_{D_h^{-1}}^2.
+\]</span></p>
+<p>第三步取 <span class="math inline">\(\omega=2/3\)</span>，得 <span class="math inline">\(\|SQ\|_{A_h}^2\le5/9\)</span>。<span class="math inline">\(S\)</span> 与 <span class="math inline">\(Q\)</span> 在 <span class="math inline">\(A_h\)</span> 内积下均自伴，且 <span class="math inline">\(Q^2=Q\)</span>，所以 <span class="math inline">\(E=(SQ)(SQ)^\ast\)</span>，这里 <span class="math inline">\(\ast\)</span> 表示 <span class="math inline">\(A_h\)</span> 内积下的伴随。由此</p>
+<p><span class="math display">\[
+\|e_h^{\,\mathrm{new}}\|_{A_h}\le \tfrac59\|e_h\|_{A_h}.
+\]</span></p>
+<p>这个上界针对一维 Dirichlet 模型、给定转移和精确粗网格求解。二维或多层分析需要对相应的光滑与粗空间逼近建立一致估计。数值实验中的循环次数将在下一章单独检查。</p>
+<h2 id="hand">三个细网格内点手算一轮</h2>
+<p>取 <span class="math inline">\(h=1/4\)</span>，<span class="math inline">\(u_h^\ast=(1,2,1)^T\)</span>，于是 <span class="math inline">\(b_h=(0,32,0)^T\)</span>。初值为零，<span class="math inline">\(D_h=32I\)</span>，<span class="math inline">\(\omega=2/3\)</span>。第一步给 <span class="math inline">\(v^{\mathrm{pre}}=(0,2/3,0)^T\)</span>，代回三点模板得到 <span class="math inline">\(r_h=(32/3,32/3,32/3)^T\)</span>。</p>
+<p>粗网格只有 <span class="math inline">\(x=1/2\)</span>，<span class="math inline">\(R=(1/4,1/2,1/4)\)</span>，<span class="math inline">\(A_H=8\)</span>，故 <span class="math inline">\(r_H=32/3\)</span>，<span class="math inline">\(e_H=4/3\)</span>。粗点左、右边界为零，延拓的折线在 <span class="math inline">\(1/4\)</span> 和 <span class="math inline">\(3/4\)</span> 取峰值一半：</p>
+<p><span class="math display">\[
+Pe_H=(2/3,4/3,2/3)^T,\qquad
+v^{\mathrm{corr}}=(2/3,2,2/3)^T.
+\]</span></p>
+<p>现在误差是 <span class="math inline">\((1/3,0,1/3)^T\)</span>，粗网格残差为零。再做一次 Jacobi，得到 <span class="math inline">\(v^{\mathrm{post}}=(8/9,16/9,8/9)^T\)</span>。后光滑把修正后的余量继续压小。可以用 <a href="../code/mg_hand_demo.m">手算验证程序</a> 逐项核对。</p>
+<p><a href="../cycles/">继续阅读多层循环与二维实现 →</a></p>
+</div></section></article><p class="study-back"><a href="/notes/multigrid/">← 返回 多重网格笔记目录</a></p></div></main><footer class="sidebar-translate" id="footer"><div class="copyright"><span>&copy; 2019 – 2025 </span><span class="with-love" id="animate"><span class="icon iconify" data-icon="ri:cloud-line"></span></span><span class="author"> Misty Sigh</span></div><div class="powered"><span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> v7.3.0</span><span class="footer-separator">|</span><span>Theme - <a rel="noopener" href="https://github.com/YunYouJun/hexo-theme-yun" target="_blank"><span>Yun</span></a> v1.10.11</span></div></footer></div><a class="hty-icon-button" id="back-to-top" aria-label="back-to-top" href="#"><span class="icon iconify" data-icon="ri:arrow-up-s-line"></span><svg class="progress-circle-container" viewBox="0 0 100 100"><circle class="progress-circle" id="progressCircle" cx="50" cy="50" r="48" fill="none" stroke="#0078E7" stroke-width="2" stroke-linecap="round"></circle></svg></a><script src="https://fastly.jsdelivr.net/npm/medium-zoom@1.0.6/dist/medium-zoom.min.js"></script><script>const images = [...document.querySelectorAll('.markdown-body img')]
+mediumZoom(images)</script><style>.medium-zoom-image {
+  z-index: 99;
+}</style></body></html>

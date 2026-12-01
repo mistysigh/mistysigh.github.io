@@ -28,7 +28,10 @@ def markdown(path: Path) -> str:
     ).stdout
 
 
-def page(title: str, subtitle: str, url: str, fragment: str) -> str:
+def page(title: str, subtitle: str, url: str, fragment: str, *,
+         series_title: str = 'DG 导学', series_path: str = '/notes/dg-guide/',
+         note_class: str = 'dg-note',
+         extra_assets: str = '<link rel="stylesheet" href="/css/dg-guide.css">') -> str:
     doc = (ROOT / 'archives/index.html').read_text(encoding='utf-8')
     doc = doc.replace('<title>Archive |', f'<title>{title} |', 1)
     doc = doc.replace('content="Archive"', f'content="{html.escape(title, quote=True)}"', 1)
@@ -51,21 +54,21 @@ def page(title: str, subtitle: str, url: str, fragment: str) -> str:
     end = doc.index('</main>', start) + len('</main>')
     body = (
         '<main class="sidebar-translate" id="content"><div id="post">'
-        '<article class="hty-card post-block study-note dg-note" itemscope itemtype="https://schema.org/Article">'
+        f'<article class="hty-card post-block study-note {note_class}" itemscope itemtype="https://schema.org/Article">'
         f'<link itemprop="mainEntityOfPage" href="{url}">'
         f'<header class="post-header"><h1 class="post-title" itemprop="name headline">{title}</h1>'
         f'<p class="study-subtitle">{subtitle}</p>'
         '<div class="post-meta"><a href="/notes/">学习笔记</a> · '
-        '<a href="/notes/dg-guide/">DG 导学</a></div></header>'
+        f'<a href="{series_path}">{series_title}</a></div></header>'
         '<section class="post-body" itemprop="articleBody"><div class="post-content markdown-body">'
         f'{fragment}</div></section></article>'
-        '<p class="study-back"><a href="/notes/dg-guide/">← 返回 DG 导学目录</a></p>'
+        f'<p class="study-back"><a href="{series_path}">← 返回 {series_title}目录</a></p>'
         '</div></main>'
     )
     doc = doc[:start] + body + doc[end:]
     assets = (
         '<link rel="stylesheet" href="/css/study-note.css">'
-        '<link rel="stylesheet" href="/css/dg-guide.css">'
+        f'{extra_assets}'
         '<script>window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]],'
         'displayMath:[["\\\\[","\\\\]"]],packages:{"[+]":["ams"]}},'
         'options:{enableMenu:false}};</script>'

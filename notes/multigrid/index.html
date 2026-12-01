@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0078E7"><meta name="author" content="Misty Sigh"><meta name="copyright" content="Misty Sigh"><meta name="generator" content="Hexo 7.3.0"><meta name="theme" content="hexo-theme-yun"><title>多重网格法：从误差传播到 MATLAB 实现 | cloudintosea's blog</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&amp;display=swap" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/star-markdown-css@0.4.1/dist/yun/yun-markdown.min.css"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/prism-theme-vars/base.css"><script src="https://fastly.jsdelivr.net/npm/scrollreveal/dist/scrollreveal.min.js" defer></script><script>function initScrollReveal() {
+  [".post-card",".markdown-body img"].forEach((target)=> {
+    ScrollReveal().reveal(target);
+  })
+}
+document.addEventListener("DOMContentLoaded", initScrollReveal);
+document.addEventListener("pjax:success", initScrollReveal);
+</script><link rel="icon" type="image/png" href="/yun.png"><link rel="mask-icon" href="/yun.svg" color="#0078E7"><link rel="preload" href="/css/hexo-theme-yun.css" as="style"><link rel="prefetch" href="/js/sidebar.js" as="script"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fastly.jsdelivr.net/npm/" crossorigin><script id="yun-config">
+    window.Yun = {}
+    window.CONFIG = {"hostname":"mistysigh.github.io","root":"/","title":"心与行并，渐行渐远，且慢且慢","version":"1.10.11","mode":"auto","copycode":true,"page":{"isPost":false},"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}.","hits":"${hits} results found","hits_time":"${hits} results found in ${time} ms"},"anonymous_image":"https://cdn.yunyoujun.cn/img/avatar/none.jpg","say":{"api":"https://el-bot-api.vercel.app/api/words/young"},"fireworks":{"colors":null},"vendors":{"host":"https://fastly.jsdelivr.net/npm/","darken":"https://fastly.jsdelivr.net/npm/darken@1.5.0"}};
+  </script><link rel="stylesheet" href="/css/hexo-theme-yun.css"><script src="/js/hexo-theme-yun.js" type="module"></script><meta property="og:type" content="article">
+<meta property="og:title" content="多重网格法：从误差传播到 MATLAB 实现">
+<meta property="og:url" content="https://mistysigh.github.io/notes/multigrid/">
+<meta property="og:site_name" content="cloudintosea&#39;s blog">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:author" content="Misty Sigh">
+<meta name="twitter:card" content="summary"><script>(function() {
+  if (CONFIG.mode !== 'auto') return
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+  const setting = localStorage.getItem('darken-mode') || 'auto'
+  if (setting === 'dark' || (prefersDark && setting !== 'light'))
+    document.documentElement.classList.toggle('dark', true)
+})()</script><link rel="stylesheet" href="/css/study-note.css"><script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],packages:{"[+]":["ams"]}},options:{enableMenu:false}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body><script src="https://code.iconify.design/2/2.1.1/iconify.min.js"></script><script>// Define global variable
+IconifyProviders = {
+  // Empty prefix: overwrite default API provider configuration
+  '': {
+    // Use custom API first, use Iconify public API as backup
+    resources: [
+        'https://api.iconify.design',
+    ],
+    // Wait for 1 second before switching API hosts
+    rotate: 1000,
+  },
+};</script><script defer src="https://fastly.jsdelivr.net/npm/animejs@latest"></script><script defer src="/js/ui/fireworks.js" type="module"></script><canvas class="fireworks"></canvas><div class="container"><a class="sidebar-toggle hty-icon-button" id="menu-btn"><div class="hamburger hamburger--spin" type="button"><span class="hamburger-box"><span class="hamburger-inner"></span></span></div></a><div class="sidebar-toggle sidebar-overlay"></div><aside class="sidebar"><script src="/js/sidebar.js" type="module"></script><div class="sidebar-panel sidebar-panel-active" id="site-overview-wrap"><div class="site-info"><a class="site-author-avatar" href="/about/" title="Misty Sigh"><img width="96" loading="lazy" src="/images/myself.png" alt="Misty Sigh"><span class="site-author-status" title="观雨识海">☺️</span></a><div class="site-author-name"><a href="/about/">Misty Sigh</a></div><span class="site-name">cloudintosea's blog</span><sub class="site-subtitle"></sub><div class="site-description"></div></div><nav class="site-state"><a class="site-state-item hty-icon-button icon-home" href="/" title="Home"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:home-4-line"></span></span></a><div class="site-state-item"><a href="/archives/" title="Archives"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:archive-line"></span></span><span class="site-state-item-count">2</span></a></div><div class="site-state-item"><a href="/notes/" title="学习笔记" aria-label="学习笔记"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:book-open-line"></span></span><span class="site-state-item-count">5</span></a></div><div class="site-state-item"><a href="/life/" title="生活记录" aria-label="生活记录"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:camera-line"></span></span><span class="site-state-item-count">1</span></a></div><a class="site-state-item hty-icon-button" target="_blank" rel="noopener" href="https://yun.yunyoujun.cn" title="文档"><span class="site-state-item-icon"><span class="icon iconify" data-icon="ri:settings-line"></span></span></a></nav><hr style="margin-bottom:0.5rem"><hr style="margin:0.5rem 1rem"><div class="links"><a class="links-item hty-icon-button" href="/links/" title="我的小伙伴们" style="color:dodgerblue"><span class="icon iconify" data-icon="ri:genderless-line"></span></a></div><br><a class="links-item hty-icon-button" id="toggle-mode-btn" href="javascript:;" title="Mode" style="color: #f1cb64"><span class="icon iconify" data-icon="ri:contrast-2-line"></span></a></div></aside><main class="sidebar-translate" id="content"><div id="post"><article class="hty-card post-block study-note multigrid-note" itemscope itemtype="https://schema.org/Article"><link itemprop="mainEntityOfPage" href="https://mistysigh.github.io/notes/multigrid/"><header class="post-header"><h1 class="post-title" itemprop="name headline">多重网格法：从误差传播到 MATLAB 实现</h1><p class="study-subtitle">几何多重网格、预条件与扩展算法</p><div class="post-meta"><a href="/notes/">学习笔记</a> · <a href="/notes/multigrid/">多重网格笔记</a></div></header><section class="post-body" itemprop="articleBody"><div class="post-content markdown-body"><nav class="study-toc" aria-label="本文目录"><h2>本文目录</h2><ol><li><a href="#route"><span>01</span>阅读路线</a></li><li><a href="#downloads"><span>02</span>运行三个算例</a></li><li><a href="#references"><span>03</span>前置与阅读依据</a></li></ol></nav><p>这组笔记从一维差分矩阵出发，先解释为什么细网格只做几次 Jacobi，再证明两网格法可以用一个与网格宽度无关的因子压低误差。随后把同样的操作写成二维 MATLAB 程序，比较 V 循环、W 循环、全多重网格（FMG）和预条件共轭梯度（MG-PCG）。</p>
+<h2 id="route">阅读路线</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">章节</th>
+<th style="text-align: left;">推导与实验</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="two-grid/">平滑与粗网格校正</a></td>
+<td style="text-align: left;">从残差方程、正弦模态、网格转移，推到 Galerkin 能量投影与一维两网格收敛证明。含可调频率示意和三点手算。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="cycles/">多层循环与二维代码</a></td>
+<td style="text-align: left;">把两网格写成递归，逐步解释二维求积尺度、V/W 循环、FMG、PCG 预条件和误差验证。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="extensions/">四阶、AMG 与非线性 FAS</a></td>
+<td style="text-align: left;">比较四阶简支问题的两种粗算子，解释强各向异性时点平滑的困难，再推导非线性粗网格方程。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="downloads">运行三个算例</h2>
+<p>下载三个函数到同一目录，在 MATLAB 或 GNU Octave 中运行。三点函数输出每一步可手算的向量，二维函数返回残差历史、误差与求解器迭代次数。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode matlab"><code class="sourceCode matlab"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">hand</span> <span class="op">=</span> <span class="va">mg_hand_demo</span>()<span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">result</span> <span class="op">=</span> <span class="va">mg_poisson_demo</span>(<span class="fl">6</span>)<span class="op">;</span>  <span class="co">% 63 × 63 个内部点</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">semilogy</span>(<span class="fl">0</span><span class="op">:</span><span class="va">result</span>.<span class="va">vCycles</span><span class="op">,</span> <span class="va">result</span>.<span class="va">histV</span><span class="op">,</span> <span class="ss">&#39;o-&#39;</span>)<span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">xlabel</span>(<span class="ss">&#39;V 循环次数&#39;</span>)<span class="op">;</span> <span class="va">ylabel</span>(<span class="ss">&#39;真实相对残差&#39;</span>)<span class="op">;</span> <span class="va">grid</span> <span class="va">on</span><span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="va">nonlinear</span> <span class="op">=</span> <span class="va">mg_fas_demo</span>(<span class="fl">7</span>)<span class="op">;</span>   <span class="co">% 一维非线性 FAS</span></span></code></pre></div>
+<p><a href="code/mg_hand_demo.m">下载 mg_hand_demo.m</a> · <a href="code/mg_poisson_demo.m">下载 mg_poisson_demo.m</a> · <a href="code/mg_fas_demo.m">下载 mg_fas_demo.m</a></p>
+<h2 id="references">前置与阅读依据</h2>
+<ul>
+<li>五点格式与 Dirichlet 边界移项见本站 <a href="/notes/leveque-finite-difference/ch03/">LeVeque 二维椭圆方程笔记</a>。稀疏直接求解与 Cholesky 分解见 <a href="/notes/numerical-analysis-direct-solvers/">直接解法笔记</a>。</li>
+<li>以 LeVeque 第 4 章 §4.6 和 Briggs、Henson、McCormick 的第 3、5 章为基础，结合项目聊天里关于细网格、三点校正、四阶简支与五点格式 PCG 的提问重做推导。 <a href="https://epubs.siam.org/doi/10.1137/1.9780898717839.ch4">LeVeque 第 4 章</a> · <a href="https://epubs.siam.org/doi/10.1137/1.9780898719505.ch3">A Multigrid Tutorial 第 3 章</a> · <a href="https://epubs.siam.org/doi/10.1137/1.9780898719505.ch5">第 5 章</a></li>
+</ul>
+</div></section></article><p class="study-back"><a href="/notes/multigrid/">← 返回 多重网格笔记目录</a></p></div></main><footer class="sidebar-translate" id="footer"><div class="copyright"><span>&copy; 2019 – 2025 </span><span class="with-love" id="animate"><span class="icon iconify" data-icon="ri:cloud-line"></span></span><span class="author"> Misty Sigh</span></div><div class="powered"><span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> v7.3.0</span><span class="footer-separator">|</span><span>Theme - <a rel="noopener" href="https://github.com/YunYouJun/hexo-theme-yun" target="_blank"><span>Yun</span></a> v1.10.11</span></div></footer></div><a class="hty-icon-button" id="back-to-top" aria-label="back-to-top" href="#"><span class="icon iconify" data-icon="ri:arrow-up-s-line"></span><svg class="progress-circle-container" viewBox="0 0 100 100"><circle class="progress-circle" id="progressCircle" cx="50" cy="50" r="48" fill="none" stroke="#0078E7" stroke-width="2" stroke-linecap="round"></circle></svg></a><script src="https://fastly.jsdelivr.net/npm/medium-zoom@1.0.6/dist/medium-zoom.min.js"></script><script>const images = [...document.querySelectorAll('.markdown-body img')]
+mediumZoom(images)</script><style>.medium-zoom-image {
+  z-index: 99;
+}</style></body></html>
